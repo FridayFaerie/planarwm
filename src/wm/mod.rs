@@ -18,7 +18,6 @@ use crate::wm::desktop::Desktop;
 use crate::wm::task::Task;
 use crate::wm::utils::Position;
 use crate::wm::window::WindowLocation;
-use serde::de::value::BoolDeserializer;
 use std::collections::HashMap;
 use std::sync::mpsc::Receiver;
 use std::sync::mpsc::Sender;

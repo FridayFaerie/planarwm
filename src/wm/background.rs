@@ -3,7 +3,7 @@ use memmap2::MmapMut;
 use rustix::fs::{MemfdFlags, ftruncate, memfd_create};
 use std::{ffi::CString, fs::File, mem::replace, os::fd::AsFd, path::Path};
 use wayland_client::{
-    Connection, Dispatch, Proxy, QueueHandle,
+    Connection, Dispatch, QueueHandle,
     protocol::{
         wl_buffer::{self, WlBuffer},
         wl_compositor::WlCompositor,
@@ -98,7 +98,7 @@ impl Background {
         old_buffer.destroy();
     }
 
-    pub fn draw_solid(&mut self, color: u32) {
+    pub fn _draw_solid(&mut self, color: u32) {
         let pixels = self.width * self.height;
         let bytes = color.to_ne_bytes();
 

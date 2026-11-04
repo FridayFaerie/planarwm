@@ -120,7 +120,7 @@ enum SocketResponse {
     },
 }
 
-struct ClientState {
+pub struct ClientState {
     stream: UnixStream,
     read_buf: Vec<u8>,
 }

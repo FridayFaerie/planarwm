@@ -4,7 +4,6 @@ use wayland_backend::client::ObjectId;
 
 use crate::Window;
 use crate::wm::HashMap;
-use crate::wm::RiverWindowV1;
 use crate::wm::WindowLocation;
 use crate::wm::slide::Slide;
 use crate::wm::task::Task;
