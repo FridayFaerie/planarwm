@@ -1,5 +1,4 @@
 use crate::WindowManager;
-use crate::ipc::ClientId;
 use crate::wm::SeatOp;
 use crate::wm::utils::{Dimension, Position};
 use std::sync::mpsc::Sender;
@@ -273,31 +272,6 @@ impl Task {
                 }
                 true
             }
-            Task::UnWatchRequest { .. } => {
-                eprintln!("TODO: implement UnWatchRequest");
-                true
-            }
-            Task::WatchRequest { .. } => {
-                // state
-                //     .ipc
-                //     .watchers
-                //     .entry(app_id.clone())
-                //     .or_default()
-                //     .insert(client_id);
-                //
-                // let geom = app.wm.geometry_for_appid(&app_id);
-                //
-                // ipc.send_reply(
-                //     client_id,
-                //     IpcResponse::Snapshot {
-                //         request_id,
-                //         app_id,
-                //         window: geom,
-                //     },
-                // );
-                eprintln!("TODO: implement WatchRequest");
-                true
-            }
             Task::FocusWindow { window_id } => {
                 if let Some((_, window)) = wm
                     .windows
@@ -431,13 +405,6 @@ pub enum Task {
     // FocusActive {},
 
     // other externals
-    UnWatchRequest {
-        app_id: String,
-    },
-    WatchRequest {
-        app_id: String,
-        client_id: ClientId,
-    },
     FocusWindow {
         window_id: String,
     },
