@@ -39,7 +39,7 @@ impl Dispatch<wl_registry::WlRegistry, ()> for AppData {
             version,
         } = event
         {
-            const RIVER_WINDOW_MANAGER_V1_VERSION: u32 = 6;
+            const RIVER_WINDOW_MANAGER_V1_VERSION: u32 = 5;
             const RIVER_XKB_BINDINGS_V1_VERSION: u32 = 1;
             const RIVER_LAYER_SHELL_V1_VERSION: u32 = 1;
             match interface.as_str() {
@@ -98,7 +98,7 @@ impl Dispatch<wl_registry::WlRegistry, ()> for AppData {
                         Some(registry.bind::<RiverLibinputConfigV1, _, _>(name, 1, qh, ()));
                 }
                 "wl_compositor" => {
-                    state.compositor = Some(registry.bind::<WlCompositor, _, _>(name, 6, qh, ()));
+                    state.compositor = Some(registry.bind::<WlCompositor, _, _>(name, 5, qh, ()));
                 }
                 "wl_shm" => {
                     state.shm = Some(registry.bind::<WlShm, _, _>(name, 2, qh, ()));
@@ -302,14 +302,22 @@ impl Dispatch<RiverWindowV1, ()> for AppData {
             Event::PresentationHint { .. } => {}
             Event::Identifier { .. } => {}
             Event::CaptureSessions { .. } => {}
-            // TODO: forcing .id().to_string() isn't great
-            Event::ActivationRequested => state
-                .wm
-                .queue_tx
-                .send(Task::FocusWindow {
-                    window_id: window.proxy.id().to_string(),
-                })
-                .expect("couldn't send focuswindow"),
+            Event::TouchMoveRequested {
+                seat: _,
+                touch_point: _,
+            } => {}
+            Event::TouchResizeRequested {
+                seat: _,
+                touch_point: _,
+                edges: _,
+            } => {} // TODO: forcing .id().to_string() isn't great
+                    // Event::ActivationRequested => state
+                    //     .wm
+                    //     .queue_tx
+                    //     .send(Task::FocusWindow {
+                    //         window_id: window.proxy.id().to_string(),
+                    //     })
+                    //     .expect("couldn't send focuswindow"),
         }
     }
 }
@@ -410,6 +418,14 @@ impl Dispatch<RiverSeatV1, ()> for AppData {
             Event::OpDelta { dx, dy } => seat.op_diff = Position { x: dx, y: dy },
             Event::OpRelease => seat.op_release = true,
             Event::PointerPosition { x, y } => seat.pointer_position = Position { x, y },
+            Event::OpDeltaTouch {
+                touch_point: _,
+                dx: _,
+                dy: _,
+            } => {}
+            Event::OpReleaseTouch { touch_point: _ } => {}
+            Event::OpCancelTouch { touch_point: _ } => {}
+            Event::KeyboardInput {} => {}
         }
     }
 }
