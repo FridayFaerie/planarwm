@@ -273,16 +273,6 @@ impl Task {
                 }
                 true
             }
-            // TODO: maybe remove this?
-            // Task::FocusActive {} => {
-            //     let slide = wm.desktop.active_workspace_mut().active_slide_mut();
-            //     if !slide.windows.is_empty() {
-            //         for seat in wm.seats.values_mut() {
-            //             seat.focus_window(&slide.windows[slide.active_window]);
-            //         }
-            //     }
-            //     return true;
-            // }
             Task::UnWatchRequest { .. } => {
                 eprintln!("TODO: implement UnWatchRequest");
                 true

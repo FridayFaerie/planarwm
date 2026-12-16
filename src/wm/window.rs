@@ -35,14 +35,6 @@ impl Window {
             pointer_resize_requested_edges: Edges::None,
         }
     }
-
-    // TODO: remove?
-    pub fn set_node_position(&mut self, camera_pos: Position) {
-        self.node.set_position(
-            self.render_position.x - camera_pos.x,
-            self.render_position.y - camera_pos.y,
-        );
-    }
 }
 
 #[derive(Debug, Clone)]

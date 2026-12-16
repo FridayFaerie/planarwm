@@ -40,6 +40,7 @@ pub use protocol::river;
 
 #[derive(Debug)]
 struct AppData {
+
     config: Config,
 
     compositor: Option<WlCompositor>,
