@@ -27,20 +27,18 @@ pub struct Workspace {
 
 impl Workspace {
     pub fn new(id: &str, queue_tx: Sender<Task>) -> Self {
+        // TODO: update dimension on monitor focus
+        let replace_this_dimension = Dimension {
+            width: 1920,
+            height: 1080,
+        };
         Self {
             id: id.to_owned(),
             coord: Position { x: 0, y: 0 },
-            // TODO: update dimension on monitor focus
-            dimensions: Dimension {
-                width: 1920,
-                height: 1080,
-            },
+            dimensions:  replace_this_dimension,
             slides: vec![Slide::new(
                 0,
-                Dimension {
-                    width: 0,
-                    height: 0,
-                },
+                replace_this_dimension,
                 queue_tx.clone(),
             )],
             active_slide: 0,

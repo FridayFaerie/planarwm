@@ -21,6 +21,7 @@ pub struct Slide {
     pub slide_type: SlideType,
     pub position: Position,
     pub dimensions: Dimension,
+    pub bounds: Dimension,
     pub windows: Vec<ObjectId>,
     pub active_window: usize,
     pub inner_gaps: i32,
@@ -29,12 +30,13 @@ pub struct Slide {
 }
 
 impl Slide {
-    pub fn new(id: u16, dimensions: Dimension, queue_tx: Sender<Task>) -> Self {
+    pub fn new(id: u16, bounds: Dimension, queue_tx: Sender<Task>) -> Self {
         Self {
             id,
             slide_type: SlideType::VerticalScroll,
             position: Position { x: 0, y: 0 },
-            dimensions,
+            dimensions: bounds,
+            bounds,
             windows: Vec::new(),
             active_window: 0,
             inner_gaps: 10,
@@ -115,8 +117,8 @@ impl Slide {
         let bounds = Rect {
             x: self.position.x,
             y: self.position.y,
-            width: self.dimensions.width,
-            height: self.dimensions.height,
+            width: self.bounds.width,
+            height: self.bounds.height,
         };
         match self.slide_type {
             SlideType::Master => self.master_rearrange(bounds),
@@ -125,9 +127,11 @@ impl Slide {
         }
     }
 
-    fn vertscroll_rearrange(&self, bounds: Rect) {
+    fn vertscroll_rearrange(&mut self, bounds: Rect) {
         let window_width = bounds.width - 2 * self.outer_gaps;
         let window_height = bounds.height - 2 * self.outer_gaps;
+        self.dimensions.height = window_height;
+        self.dimensions.width = bounds.width;
 
         let active_index = self.active_window;
 
@@ -168,8 +172,10 @@ impl Slide {
         }
     }
 
-    fn master_rearrange(&self, bounds: Rect) {
+    fn master_rearrange(&mut self, bounds: Rect) {
         let slide_size = self.windows.len();
+        self.dimensions.height = bounds.height;
+        self.dimensions.width = bounds.width;
 
         let master_w = if slide_size > 1 {
             bounds.width / 2
