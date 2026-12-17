@@ -177,14 +177,14 @@ impl Slide {
             bounds.width
         };
 
-        for (index, _) in self.windows.iter().enumerate() {
+        for index in 0..self.windows.len() {
             if index == 0 {
                 self.queue_tx
                     .send(Task::SetWindowGeometry {
                         window_id: self.windows[index].clone(),
                         pos: Position {
-                            x: bounds.x,
-                            y: bounds.y,
+                            x: bounds.x - bounds.width / 2,
+                            y: bounds.y - bounds.height / 2,
                         },
                         dim: Dimension {
                             width: master_w,
@@ -201,8 +201,8 @@ impl Slide {
                     .send(Task::SetWindowGeometry {
                         window_id: self.windows[index].clone(),
                         pos: Position {
-                            x: bounds.x + master_w,
-                            y: bounds.y + ((index as i32 - 1) * stack_h),
+                            x: bounds.x,
+                            y: bounds.y - bounds.height / 2 + ((index as i32 - 1) * stack_h),
                         },
                         dim: Dimension {
                             width: bounds.width - master_w,
