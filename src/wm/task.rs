@@ -11,10 +11,13 @@ impl Task {
         match self {
             Task::RequestCloseWindow { window_id } => {
                 if phase == Phase::Manage {
-                    wm.windows[window_id].proxy.close();
-                    return true;
+                    if let Some(window) = wm.windows.get(window_id){
+                        window.proxy.close();
+                    }
+                    true
+                } else {
+                    false
                 }
-                false
             }
             Task::CloseWindow { window_id } => {
                 if phase == Phase::Manage {
