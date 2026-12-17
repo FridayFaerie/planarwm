@@ -11,10 +11,8 @@ use wayland_backend::client::ObjectId;
 pub enum SlideType {
     #[default]
     Master,
-    // Dwindle,
     Floating,
     VerticalScroll,
-    // HorizontalScroll,
 }
 
 #[derive(Debug)]
@@ -22,7 +20,7 @@ pub struct Slide {
     pub id: u16,
     pub slide_type: SlideType,
     pub position: Position,
-    pub dimensions: (i32, i32),
+    pub dimensions: Dimension,
     pub windows: Vec<ObjectId>,
     pub active_window: usize,
     pub inner_gaps: i32,
@@ -31,7 +29,7 @@ pub struct Slide {
 }
 
 impl Slide {
-    pub fn new(id: u16, dimensions: (i32, i32), queue_tx: Sender<Task>) -> Self {
+    pub fn new(id: u16, dimensions: Dimension, queue_tx: Sender<Task>) -> Self {
         Self {
             id,
             slide_type: SlideType::VerticalScroll,
@@ -117,8 +115,8 @@ impl Slide {
         let bounds = Rect {
             x: self.position.x,
             y: self.position.y,
-            width: self.dimensions.0,
-            height: self.dimensions.1,
+            width: self.dimensions.width,
+            height: self.dimensions.height,
         };
         match self.slide_type {
             SlideType::Master => self.master_rearrange(bounds),

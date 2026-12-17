@@ -17,7 +17,7 @@ use crate::river::{
 use crate::wm::LibinputDevice;
 use crate::wm::background::Background;
 use crate::wm::task::Task;
-use crate::wm::utils::Position;
+use crate::wm::utils::{Dimension, Position};
 use wayland_backend::client::ObjectId;
 use wayland_client::protocol::wl_compositor::WlCompositor;
 use wayland_client::protocol::wl_shm::WlShm;
@@ -379,9 +379,9 @@ impl Dispatch<RiverOutputV1, ()> for AppData {
                 output.dimensions = Some((width, height));
                 if !output.overview_active {
                     for workspace in state.wm.desktop.workspaces.values_mut() {
-                        workspace.dimensions = (width, height);
+                        workspace.dimensions = Dimension {width,height};
                         for slide in workspace.slides.iter_mut() {
-                            slide.dimensions = (width, height);
+                            slide.dimensions = Dimension { width, height }
                         }
                     }
                 }

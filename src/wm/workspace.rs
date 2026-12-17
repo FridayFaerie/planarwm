@@ -6,7 +6,7 @@ use crate::Window;
 use crate::wm::HashMap;
 use crate::wm::slide::Slide;
 use crate::wm::task::Task;
-use crate::wm::utils::Position;
+use crate::wm::utils::{Dimension, Position};
 
 #[derive(Debug)]
 pub struct Workspace {
@@ -14,7 +14,7 @@ pub struct Workspace {
     pub coord: Position,
     // TODO: remove dimensions, workspace shouldn't have dimensions - need to have a "center"
     // position instead?
-    pub dimensions: (i32, i32),
+    pub dimensions: Dimension,
     pub slides: Vec<Slide>,
     pub active_slide: usize,
     pub child_rearrange_required: bool,
@@ -30,8 +30,9 @@ impl Workspace {
         Self {
             id: id.to_owned(),
             coord: Position { x: 0, y: 0 },
-            dimensions: (0, 0),
-            slides: vec![Slide::new(0, (0, 0), queue_tx.clone())],
+            // TODO: update dimension on monitor focus
+            dimensions: Dimension { width: 1920, height: 1080 },
+            slides: vec![Slide::new(0, Dimension { width: 0, height: 0 }, queue_tx.clone())],
             active_slide: 0,
             child_rearrange_required: true,
             focus_active_requested: false,
@@ -55,7 +56,7 @@ impl Workspace {
                 x: self.coord.x,
                 y: self.coord.y + running_y,
             };
-            running_y += slide.dimensions.1 - slide.outer_gaps + self.inner_gaps;
+            running_y += slide.dimensions.height - slide.outer_gaps + self.inner_gaps;
             slide.rearrange();
         }
     }
