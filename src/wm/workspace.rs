@@ -35,12 +35,8 @@ impl Workspace {
         Self {
             id: id.to_owned(),
             coord: Position { x: 0, y: 0 },
-            dimensions:  replace_this_dimension,
-            slides: vec![Slide::new(
-                0,
-                replace_this_dimension,
-                queue_tx.clone(),
-            )],
+            dimensions: replace_this_dimension,
+            slides: vec![Slide::new(0, replace_this_dimension, queue_tx.clone())],
             active_slide: 0,
             child_rearrange_required: true,
             focus_active_requested: false,
@@ -134,33 +130,35 @@ impl Workspace {
     }
 
     pub fn next_slide(&mut self) {
-        let current_slide = self.slides.get(self.active_slide).unwrap();
-        let new_slide_index = self.active_slide + 1;
+        if let Some(current_slide) = self.slides.get(self.active_slide) {
+            let new_slide_index = self.active_slide + 1;
 
-        if !current_slide.windows.is_empty() {
-            if new_slide_index == self.slides.len() {
-                let id = self.new_slide_id();
-                self.slides
-                    .push(Slide::new(id, self.dimensions, self.queue_tx.clone()));
+            if !current_slide.windows.is_empty() {
+                if new_slide_index == self.slides.len() {
+                    let id = self.new_slide_id();
+                    self.slides
+                        .push(Slide::new(id, self.dimensions, self.queue_tx.clone()));
+                    self.rearrange();
+                }
+                self.active_slide += 1;
+            } else if new_slide_index != self.slides.len() {
+                self.slides.remove(self.active_slide);
                 self.rearrange();
             }
-            self.active_slide += 1;
-        } else if new_slide_index != self.slides.len() {
-            self.slides.remove(self.active_slide);
-            self.rearrange();
         }
     }
 
     pub fn prev_slide(&mut self) {
         if self.active_slide == 0 {
-            let first_slide = self.slides.first().unwrap();
-            if first_slide.windows.is_empty() {
-                return;
-            } else {
-                let id = self.new_slide_id();
-                self.slides
-                    .insert(0, Slide::new(id, self.dimensions, self.queue_tx.clone()));
-                self.active_slide = 0;
+            if let Some(first_slide) = self.slides.first() {
+                if first_slide.windows.is_empty() {
+                    return;
+                } else {
+                    let id = self.new_slide_id();
+                    self.slides
+                        .insert(0, Slide::new(id, self.dimensions, self.queue_tx.clone()));
+                    self.active_slide = 0;
+                }
             }
         } else {
             if let Some(original_slide) = self.slides.get(self.active_slide)

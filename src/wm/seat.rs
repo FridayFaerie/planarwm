@@ -128,14 +128,13 @@ impl Seat {
             Action::PrevSlide => {
                 let workspace = desktop.active_workspace_mut();
                 workspace.prev_slide();
-                let position = workspace.slides[workspace.active_slide].position;
+                let slide = workspace.active_slide_mut();
                 self.queue_tx
                     .send(Task::SetCamera {
-                        pos: position,
+                        pos: slide.position,
                         timer: Instant::now(),
                     })
                     .expect("couldn't send prevslide's setcamera");
-                let slide = workspace.active_slide_mut();
                 if !slide.windows.is_empty() {
                     self.focus_window(&slide.windows[slide.active_window], windows);
                 } else {
@@ -145,14 +144,13 @@ impl Seat {
             Action::NextSlide => {
                 let workspace = desktop.active_workspace_mut();
                 workspace.next_slide();
-                let position = workspace.slides[workspace.active_slide].position;
+                let slide = workspace.active_slide_mut();
                 self.queue_tx
                     .send(Task::SetCamera {
-                        pos: position,
+                        pos: slide.position,
                         timer: Instant::now(),
                     })
                     .expect("couldn't send prevslide's setcamera");
-                let slide = workspace.active_slide_mut();
                 if !slide.windows.is_empty() {
                     self.focus_window(&slide.windows[slide.active_window], windows);
                 }

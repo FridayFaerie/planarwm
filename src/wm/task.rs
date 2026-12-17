@@ -11,7 +11,7 @@ impl Task {
         match self {
             Task::RequestCloseWindow { window_id } => {
                 if phase == Phase::Manage {
-                    if let Some(window) = wm.windows.get(window_id){
+                    if let Some(window) = wm.windows.get(window_id) {
                         window.proxy.close();
                     }
                     true
@@ -64,11 +64,13 @@ impl Task {
                                 workspace.active_slide -= 1;
                                 if let Some(slide) =
                                     workspace.slides.get_mut(workspace.active_slide)
+                                    && let Some(active_window) =
+                                        slide.windows.get(slide.active_window)
                                 {
                                     // TODO: send window to top somehow
                                     for seat in wm.seats.values_mut() {
                                         seat.focus_window(
-                                            &slide.windows[slide.active_window],
+                                            active_window,
                                             &mut wm.windows,
                                         )
                                     }
@@ -339,7 +341,9 @@ impl Task {
             }
             Task::SendWindowTop { window_id } => {
                 if phase == Phase::Manage {
-                    wm.windows[window_id].node.place_top();
+                    if let Some(window) = wm.windows.get(window_id) {
+                        window.node.place_top();
+                    }
                     true
                 } else {
                     false
