@@ -61,12 +61,12 @@ impl Workspace {
         let mut running_y = 0;
 
         for slide in self.slides.iter_mut() {
-            running_y += slide.dimensions.height / 2;
             slide.position = Position {
                 x: self.coord.x,
                 y: self.coord.y + running_y,
             };
-            running_y += slide.dimensions.height / 2 + self.inner_gaps
+            slide.rearrange();
+            running_y += slide.dimensions.height + self.inner_gaps;
         }
     }
 
@@ -98,7 +98,9 @@ impl Workspace {
             .slides
             .get_mut(self.active_slide)
             .unwrap_or_else(|| panic!("can't find the active slide"));
-        active_slide.active_window -= 1;
+        if active_slide.active_window != 0 {
+            active_slide.active_window -= 1;
+        }
         active_slide.attach_window(window_id.clone());
 
         if let Some(window) = windows.get_mut(&window_id) {
@@ -124,25 +126,20 @@ impl Workspace {
             .slides
             .get_mut(self.active_slide)
             .unwrap_or_else(|| panic!("can't find the active slide"));
-        active_slide.active_window -= 1;
+        if active_slide.active_window != 0 {
+            active_slide.active_window -= 1;
+        }
         active_slide.attach_window(window_id.clone());
 
-        if let Some(window) = windows.get_mut(&window_id) {
-            window.location.as_mut().unwrap().slide_id = active_slide.id;
-        }
+        let window = windows.get_mut(&window_id).unwrap();
+        window.location.as_mut().unwrap().slide_id = active_slide.id;
     }
 
     pub fn next_slide(&mut self) {
         let current_slide = self.slides.get(self.active_slide).unwrap();
         let new_slide_index = self.active_slide + 1;
 
-        if current_slide.windows.is_empty() {
-            if new_slide_index == self.slides.len() {
-            } else {
-                self.slides.remove(self.active_slide);
-                self.rearrange();
-            }
-        } else {
+        if !current_slide.windows.is_empty() {
             if new_slide_index == self.slides.len() {
                 let id = self.new_slide_id();
                 self.slides
@@ -150,18 +147,22 @@ impl Workspace {
                 self.rearrange();
             }
             self.active_slide += 1;
+        } else if new_slide_index != self.slides.len() {
+            self.slides.remove(self.active_slide);
+            self.rearrange();
         }
     }
 
     pub fn prev_slide(&mut self) {
         if self.active_slide == 0 {
             let first_slide = self.slides.first().unwrap();
-            if !first_slide.windows.is_empty() {
+            if first_slide.windows.is_empty() {
+                return;
+            } else {
                 let id = self.new_slide_id();
                 self.slides
                     .insert(0, Slide::new(id, self.dimensions, self.queue_tx.clone()));
-            } else {
-                return;
+                self.active_slide = 0;
             }
         } else {
             if let Some(original_slide) = self.slides.get(self.active_slide)
