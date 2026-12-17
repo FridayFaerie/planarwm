@@ -31,8 +31,18 @@ impl Workspace {
             id: id.to_owned(),
             coord: Position { x: 0, y: 0 },
             // TODO: update dimension on monitor focus
-            dimensions: Dimension { width: 1920, height: 1080 },
-            slides: vec![Slide::new(0, Dimension { width: 0, height: 0 }, queue_tx.clone())],
+            dimensions: Dimension {
+                width: 1920,
+                height: 1080,
+            },
+            slides: vec![Slide::new(
+                0,
+                Dimension {
+                    width: 0,
+                    height: 0,
+                },
+                queue_tx.clone(),
+            )],
             active_slide: 0,
             child_rearrange_required: true,
             focus_active_requested: false,
@@ -51,13 +61,12 @@ impl Workspace {
         let mut running_y = 0;
 
         for slide in self.slides.iter_mut() {
-            running_y -= slide.outer_gaps;
+            running_y += slide.dimensions.height / 2;
             slide.position = Position {
                 x: self.coord.x,
                 y: self.coord.y + running_y,
             };
-            running_y += slide.dimensions.height - slide.outer_gaps + self.inner_gaps;
-            slide.rearrange();
+            running_y += slide.dimensions.height / 2 + self.inner_gaps
         }
     }
 

@@ -131,14 +131,17 @@ impl Slide {
 
         let active_index = self.active_window;
 
-        for index in 0..active_index {
-            let x = (bounds.x + self.outer_gaps)
-                + (window_width + self.inner_gaps) * (index as i32 - active_index as i32);
-            let y = bounds.y + self.outer_gaps;
+        let y = bounds.y - window_height / 2;
+
+        let mut running_x = bounds.x - window_width / 2;
+        for reverse_index in 0..active_index {
+            let index = active_index - reverse_index - 1;
+            running_x -= self.outer_gaps;
+            running_x -= window_width;
             self.queue_tx
                 .send(Task::SetWindowGeometry {
                     window_id: self.windows[index].clone(),
-                    pos: Position { x, y },
+                    pos: Position { x: running_x, y },
                     dim: Dimension {
                         width: window_width,
                         height: window_height,
@@ -148,14 +151,12 @@ impl Slide {
                 .expect("couldn't send window geometry...");
         }
 
+        let mut running_x = bounds.x - window_width / 2;
         for index in active_index..self.windows.len() {
-            let x = (bounds.x + self.outer_gaps)
-                + (window_width + self.inner_gaps) * (index as i32 - active_index as i32);
-            let y = bounds.y + self.outer_gaps;
             self.queue_tx
                 .send(Task::SetWindowGeometry {
                     window_id: self.windows[index].clone(),
-                    pos: Position { x, y },
+                    pos: Position { x: running_x, y },
                     dim: Dimension {
                         width: window_width,
                         height: window_height,
@@ -163,6 +164,8 @@ impl Slide {
                     timer: Instant::now(),
                 })
                 .expect("couldn't send window geometry...");
+            running_x += window_width;
+            running_x += self.outer_gaps;
         }
     }
 
