@@ -9,7 +9,6 @@ pub enum Action {
     Spawn { program: String, args: Vec<String> },
     SpawnShell { command: String },
     Close,
-    CenterFocused,
     Move,
     Resize,
     ToggleFullscreen,
@@ -69,7 +68,6 @@ pub fn parse_action(keyword: &str) -> Option<Action> {
     match keyword {
         "pan" => Some(Action::Pan),
         "close" => Some(Action::Close),
-        "center_focused" => Some(Action::CenterFocused),
         "move" => Some(Action::Move),
         "resize" => Some(Action::Resize),
         "fullscreen" => Some(Action::ToggleFullscreen),

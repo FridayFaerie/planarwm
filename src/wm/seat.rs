@@ -104,12 +104,6 @@ impl Seat {
                         .expect("couldn't closewindow");
                 }
             }
-            Action::CenterFocused => {
-                if let Some(window_id) = self.focused.as_ref() {
-                    let window = windows.get(window_id).expect("focused window not found");
-                    self.focus_window_camera(window, outputs, camera_pos)
-                }
-            }
             Action::Move => {
                 if let (Some(window_id), SeatOp::None) = (self.hovered.as_ref(), &self.op) {
                     let window = windows.get(window_id).expect("focused window not found");
@@ -391,24 +385,5 @@ impl Seat {
             edges,
         };
         self.op_diff = Position { x: 0, y: 0 };
-    }
-
-    fn focus_window_camera(
-        &self,
-        window: &Window,
-        outputs: &HashMap<ObjectId, Output>,
-        camera_pos: &mut Position,
-    ) {
-        let Some((screen_cx, screen_cy)) = outputs.values().find_map(|output| {
-            let (x, y) = output.position?;
-            let (w, h) = output.dimensions?;
-            Some((x + w / 2, y + h / 2))
-        }) else {
-            return;
-        };
-        *camera_pos = Position {
-            x: window.x + window.width / 2 - screen_cx,
-            y: window.y + window.height / 2 - screen_cy,
-        };
     }
 }
