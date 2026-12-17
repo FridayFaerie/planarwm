@@ -379,7 +379,7 @@ impl Dispatch<RiverOutputV1, ()> for AppData {
                 output.dimensions = Some((width, height));
                 if !output.overview_active {
                     for workspace in state.wm.desktop.workspaces.values_mut() {
-                        workspace.dimensions = Dimension {width,height};
+                        workspace.dimensions = Dimension { width, height };
                         for slide in workspace.slides.iter_mut() {
                             slide.dimensions = Dimension { width, height }
                         }
@@ -425,7 +425,7 @@ impl Dispatch<RiverSeatV1, ()> for AppData {
             } => {}
             Event::OpReleaseTouch { touch_point: _ } => {}
             Event::OpCancelTouch { touch_point: _ } => {}
-            Event::KeyboardInput {} => {}
+            Event::KeyboardInput => {}
         }
     }
 }

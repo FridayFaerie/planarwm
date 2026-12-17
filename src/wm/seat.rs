@@ -273,10 +273,10 @@ impl Seat {
     }
 
     pub fn op_end(&mut self, windows: &mut HashMap<ObjectId, Window>) {
-        if let SeatOp::Resize { window_id, .. } = &self.op {
-            if let Some(window) = windows.get_mut(window_id) {
-                window.proxy.inform_resize_end();
-            };
+        if let SeatOp::Resize { window_id, .. } = &self.op
+            && let Some(window) = windows.get_mut(window_id)
+        {
+            window.proxy.inform_resize_end();
         }
         self.proxy.op_end();
         self.op = SeatOp::None;

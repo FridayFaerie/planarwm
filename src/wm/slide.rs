@@ -96,8 +96,8 @@ impl Slide {
             self.slide_type = SlideType::VerticalScroll;
             self.rearrange();
         } else if self.slide_type == SlideType::Floating {
-            self.outer_gaps = 20;
-            self.inner_gaps = 10;
+            self.outer_gaps = 0;
+            self.inner_gaps = 0;
             self.slide_type = SlideType::VerticalScroll;
             self.rearrange();
         }

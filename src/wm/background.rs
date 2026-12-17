@@ -219,11 +219,10 @@ impl Dispatch<WlBuffer, ()> for AppData {
         _conn: &Connection,
         _qh: &QueueHandle<Self>,
     ) {
-        match event {
-            wl_buffer::Event::Release => {
-                // println!("planarwm: compositor released the buffer")
-            }
-            _ => {}
+        if let wl_buffer::Event::Release = event {
+            // println!("planarwm: compositor released the buffer")
+        } else {
+            eprintln!("planarwm: unknown wl buffer event!");
         }
     }
 }

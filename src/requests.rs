@@ -173,5 +173,5 @@ fn find_window_id(
             return Some(window_id.clone());
         }
     }
-    return None;
+    None
 }

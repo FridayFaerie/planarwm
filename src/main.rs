@@ -40,7 +40,6 @@ pub use protocol::river;
 
 #[derive(Debug)]
 struct AppData {
-
     config: Config,
 
     compositor: Option<WlCompositor>,
@@ -70,18 +69,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (from_main_tx, from_main_rx) = mpsc::channel::<MainResponse>();
     let waker = Arc::new(EventFd::from_value_and_flags(0, EfdFlags::EFD_NONBLOCK)?);
 
-    let socket_path;
-    if cfg!(debug_assertions) {
-        socket_path = PathBuf::from(format!(
+    let socket_path = if cfg!(debug_assertions) {
+        PathBuf::from(format!(
             "{}/planarwm-debug.sock",
             std::env::var("XDG_RUNTIME_DIR")?
-        ));
+        ))
     } else {
-        socket_path = PathBuf::from(format!(
+        PathBuf::from(format!(
             "{}/planarwm.sock",
             std::env::var("XDG_RUNTIME_DIR")?
-        ));
-    }
+        ))
+    };
 
     let _ipc_thread =
         ipc::spawn_ipc_thread(socket_path, to_main_tx, from_main_rx, Arc::clone(&waker));
