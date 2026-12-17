@@ -254,38 +254,18 @@ impl WindowManager {
 
         for (id, window) in self.windows.iter_mut() {
             let window_render_position_changed = window.render_position != window.rendered_position;
-            if window_render_position_changed {
+
+            // TODO: create a new origin output to reference to. For now, -960 -540
+
+            if window_render_position_changed || render_camera_pos_changed {
                 window.node.set_position(
-                    window.render_position.x - self.render_camera_pos.x - self.camera_offset.x,
-                    window.render_position.y - self.render_camera_pos.y - self.camera_offset.y,
+                    window.render_position.x - self.render_camera_pos.x - self.camera_offset.x
+                        + 960,
+                    window.render_position.y - self.render_camera_pos.y - self.camera_offset.y
+                        + 540,
                 );
 
                 // TODO: refactor?
-                if let Some(client_ids) = self.ipc.watchers.get(id) {
-                    for client_id in client_ids {
-                        self.ipc_tx
-                            .send(MainResponse::Geometry {
-                                client_id: *client_id,
-                                window_id: id.to_string(),
-                                pos: window.render_position
-                                    - self.render_camera_pos
-                                    - self.camera_offset,
-                                // TODO: fix into window.dim
-                                dim: Dimension {
-                                    width: window.width,
-                                    height: window.height,
-                                },
-                            })
-                            .expect("couldn't send ipc response");
-                    }
-                }
-                window.rendered_position = window.render_position;
-            } else if render_camera_pos_changed {
-                window.node.set_position(
-                    window.render_position.x - self.render_camera_pos.x - self.camera_offset.x,
-                    window.render_position.y - self.render_camera_pos.y - self.camera_offset.y,
-                );
-
                 if let Some(client_ids) = self.ipc.watchers.get(id) {
                     for client_id in client_ids {
                         self.ipc_tx

@@ -134,9 +134,8 @@ impl Slide {
         let y = bounds.y - window_height / 2;
 
         let mut running_x = bounds.x - window_width / 2;
-        for reverse_index in 0..active_index {
-            let index = active_index - reverse_index - 1;
-            running_x -= self.outer_gaps;
+        for index in (0..active_index).rev() {
+            running_x -= self.inner_gaps;
             running_x -= window_width;
             self.queue_tx
                 .send(Task::SetWindowGeometry {
@@ -165,7 +164,7 @@ impl Slide {
                 })
                 .expect("couldn't send window geometry...");
             running_x += window_width;
-            running_x += self.outer_gaps;
+            running_x += self.inner_gaps;
         }
     }
 
