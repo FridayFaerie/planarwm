@@ -14,7 +14,7 @@ pub struct Workspace {
     pub coord: Position,
     // TODO: remove dimensions, workspace shouldn't have dimensions - need to have a "center"
     // position instead?
-    pub dimensions: Dimension,
+    pub dimensions: Option<Dimension>,
     pub slides: Vec<Slide>,
     pub active_slide: usize,
     pub child_rearrange_required: bool,
@@ -27,16 +27,11 @@ pub struct Workspace {
 
 impl Workspace {
     pub fn new(id: &str, queue_tx: Sender<Task>) -> Self {
-        // TODO: update dimension on monitor focus
-        let replace_this_dimension = Dimension {
-            width: 1920,
-            height: 1080,
-        };
         Self {
             id: id.to_owned(),
             coord: Position { x: 0, y: 0 },
-            dimensions: replace_this_dimension,
-            slides: vec![Slide::new(0, replace_this_dimension, queue_tx.clone())],
+            dimensions: None,
+            slides: vec![Slide::new(0, None, queue_tx.clone())],
             active_slide: 0,
             child_rearrange_required: true,
             focus_active_requested: false,
@@ -55,12 +50,14 @@ impl Workspace {
         let mut running_y = 0;
 
         for slide in self.slides.iter_mut() {
+            if let Some(dim) = slide.dimensions {
             slide.position = Position {
                 x: self.coord.x,
                 y: self.coord.y + running_y,
             };
             slide.rearrange();
-            running_y += slide.dimensions.height + self.inner_gaps;
+                running_y += dim.height + self.inner_gaps;
+            }
         }
     }
 

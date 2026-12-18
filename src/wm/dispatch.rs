@@ -379,10 +379,11 @@ impl Dispatch<RiverOutputV1, ()> for AppData {
                 output.dimensions = Some((width, height));
                 if !output.overview_active {
                     for workspace in state.wm.desktop.workspaces.values_mut() {
-                        workspace.dimensions = Dimension { width, height };
+                        workspace.dimensions = Some(Dimension { width, height });
                         for slide in workspace.slides.iter_mut() {
-                            slide.dimensions = Dimension { width, height }
+                            slide.bounds = Some(Dimension { width, height });
                         }
+                        workspace.rearrange();
                     }
                 }
             }

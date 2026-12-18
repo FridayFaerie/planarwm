@@ -216,9 +216,9 @@ impl Task {
             Task::SetCamera { pos, timer } => {
                 if let Some(focused_output_id) = &wm.focused_output
                     && let Some(focused_output) = wm.outputs.get(&focused_output_id)
-                    && let Some(focused_position) = focused_output.position
+                    && let Some(output_position) = focused_output.position
                 {
-                    let new_pos = *pos - focused_position;
+                    let new_pos = *pos - output_position;
 
                     let diff_pos = new_pos - wm.target_camera_pos;
                     // TODO: allow it to be configurable?

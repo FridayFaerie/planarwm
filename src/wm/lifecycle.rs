@@ -253,40 +253,48 @@ impl WindowManager {
         // TODO: is there a way to not do this so frequently?
         // TODO: is there a better way to do this? (what on earth is this logic)
 
-        for (id, window) in self.windows.iter_mut() {
-            let window_render_position_changed = window.render_position != window.rendered_position;
+        if let Some(output_id) = &self.focused_output
+            && let Some(output) = self.outputs.get(&output_id)
+            && let Some(dim) = output.dimensions
+        {
+            let half_output_x = dim.0 / 2;
+            let half_output_y = dim.1 / 2;
+            for (id, window) in self.windows.iter_mut() {
+                let window_render_position_changed =
+                    window.render_position != window.rendered_position;
 
-            // TODO: create a new origin output to reference to. For now, -960 -540
+                // TODO: create a new origin output to reference to. For now, -960 -540
 
-            if window_render_position_changed || render_camera_pos_changed {
-                window.node.set_position(
-                    window.render_position.x - self.render_camera_pos.x - self.camera_offset.x
-                        + 960,
-                    window.render_position.y - self.render_camera_pos.y - self.camera_offset.y
-                        + 540,
-                );
+                if window_render_position_changed || render_camera_pos_changed {
+                    window.node.set_position(
+                        window.render_position.x - self.render_camera_pos.x - self.camera_offset.x
+                            + half_output_x,
+                        window.render_position.y - self.render_camera_pos.y - self.camera_offset.y
+                            + half_output_y,
+                    );
 
-                // TODO: refactor?
-                if let Some(client_ids) = self.ipc.watchers.get(id) {
-                    for client_id in client_ids {
-                        self.ipc_tx
-                            .send(MainResponse::Geometry {
-                                client_id: *client_id,
-                                window_id: id.to_string(),
-                                pos: window.render_position
-                                    - self.render_camera_pos
-                                    - self.camera_offset,
-                                // TODO: fix into window.dim
-                                dim: Dimension {
-                                    width: window.width,
-                                    height: window.height,
-                                },
-                            })
-                            .expect("couldn't send ipc response");
+                    // TODO: refactor?
+                    if let Some(client_ids) = self.ipc.watchers.get(id) {
+                        for client_id in client_ids {
+                            self.ipc_tx
+                                .send(MainResponse::Geometry {
+                                    client_id: *client_id,
+                                    window_id: id.to_string(),
+                                    pos: window.render_position
+                                        - self.render_camera_pos
+                                        - self.camera_offset,
+                                    // TODO: fix into window.dim
+                                    dim: Dimension {
+                                        width: window.width,
+                                        height: window.height,
+                                    },
+                                })
+                                .expect("couldn't send ipc response");
+                        }
                     }
                 }
+                window.render_position = window.original_position;
             }
-            window.render_position = window.original_position;
         }
 
         // TODO: this is really really ugly.... fix someday?
@@ -473,7 +481,6 @@ impl WindowManager {
         let outputs = &mut self.outputs;
 
         for seat in self.seats.values_mut() {
-
             for (output_id, output) in outputs.iter() {
                 if let Some(output_pos) = output.position
                     && let Some(output_dim) = output.dimensions
