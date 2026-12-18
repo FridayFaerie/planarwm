@@ -68,6 +68,7 @@ pub enum SeatOp {
 pub struct WindowManager {
     pub desktop: Desktop,
     pub windows: HashMap<ObjectId, Window>,
+    pub focused_output: Option<ObjectId>,
     pub outputs: HashMap<ObjectId, Output>,
     pub seats: HashMap<ObjectId, Seat>,
     pub libinput_devices: HashMap<ObjectId, LibinputDevice>,
@@ -123,7 +124,7 @@ pub struct Output {
     pub proxy: RiverOutputV1,
     pub removed: bool,
     pub layer: Option<RiverLayerShellOutputV1>,
-    pub position: Option<(i32, i32)>,
+    pub position: Option<Position>,
     pub dimensions: Option<(i32, i32)>,
     pub background: Option<Background>,
 

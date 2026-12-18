@@ -25,6 +25,7 @@ impl WindowManager {
         WindowManager {
             desktop: Desktop::new(queue_tx.clone()),
             windows: HashMap::new(),
+            focused_output: None,
             outputs: HashMap::new(),
             seats: HashMap::new(),
             libinput_devices: HashMap::new(),
@@ -472,6 +473,16 @@ impl WindowManager {
         let outputs = &mut self.outputs;
 
         for seat in self.seats.values_mut() {
+
+            for (output_id, output) in outputs.iter() {
+                if let Some(output_pos) = output.position
+                    && let Some(output_dim) = output.dimensions
+                    && seat.pointer_position.within(output_pos, output_dim)
+                {
+                    self.focused_output = Some(output_id.clone());
+                }
+            }
+
             if let Some(window_id) = seat.interacted.take() {
                 seat.focus_window(&window_id, windows);
                 if let Some(window) = windows.get_mut(&window_id) {

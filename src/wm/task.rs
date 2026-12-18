@@ -69,10 +69,7 @@ impl Task {
                                 {
                                     // TODO: send window to top somehow
                                     for seat in wm.seats.values_mut() {
-                                        seat.focus_window(
-                                            active_window,
-                                            &mut wm.windows,
-                                        )
+                                        seat.focus_window(active_window, &mut wm.windows)
                                     }
                                     queue_tx
                                         .send(Task::SetCamera {
@@ -217,21 +214,32 @@ impl Task {
                 true
             }
             Task::SetCamera { pos, timer } => {
-                let diff_pos = *pos - wm.target_camera_pos;
-                // TODO: allow it to be configurable?
-                let duration = (((diff_pos.x.pow(2) + diff_pos.y.pow(2)) as f32).powf(0.25) * 3.0
-                    + 50.0) as u64;
-                wm.target_camera_pos = *pos;
-                if (diff_pos != Position { x: 0, y: 0 }) {
-                    queue_tx
-                        .send(Task::MoveCamera {
-                            diff_pos,
-                            timer: *timer,
-                            duration: Duration::from_millis(duration),
-                        })
-                        .expect("couldn't send movewindow");
+                if let Some(focused_output_id) = &wm.focused_output
+                    && let Some(focused_output) = wm.outputs.get(&focused_output_id)
+                    && let Some(focused_position) = focused_output.position
+                {
+                    let new_pos = *pos - focused_position;
+
+                    let diff_pos = new_pos - wm.target_camera_pos;
+                    // TODO: allow it to be configurable?
+                    let duration = (((diff_pos.x.pow(2) + diff_pos.y.pow(2)) as f32).powf(0.25)
+                        * 3.0
+                        + 50.0) as u64;
+                    wm.target_camera_pos = new_pos;
+                    if (diff_pos != Position { x: 0, y: 0 }) {
+                        queue_tx
+                            .send(Task::MoveCamera {
+                                diff_pos,
+                                timer: *timer,
+                                duration: Duration::from_millis(duration),
+                            })
+                            .expect("couldn't send movewindow");
+                    }
+                    true
+                } else {
+                    eprintln!("planarwm: couldn't find focused output's position!");
+                    true
                 }
-                true
             }
             Task::MoveCamera {
                 diff_pos,

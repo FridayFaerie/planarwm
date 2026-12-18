@@ -24,7 +24,7 @@ pub struct Position {
     pub y: i32,
 }
 
-// TODO: this is actually a RectDelta, but I'm outputting a Rect.... they're about the same amirite
+// NOTE: this is actually a RectDelta, but I'm outputting a Rect.... they're about the same amirite
 impl Sub for Rect {
     type Output = Rect;
 
@@ -46,6 +46,15 @@ impl Sub for Dimension {
             width: self.width - rhs.width,
             height: self.height - rhs.height,
         }
+    }
+}
+
+impl Position {
+    pub fn within(&self, start_pos: Position, size: (i32, i32)) -> bool {
+        self.x >= start_pos.x
+            && self.y >= start_pos.y
+            && self.x - start_pos.x <= size.0
+            && self.y - start_pos.y <= size.1
     }
 }
 

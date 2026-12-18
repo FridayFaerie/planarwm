@@ -341,7 +341,7 @@ impl Dispatch<RiverOutputV1, ()> for AppData {
             // TODO: I should remove the background's wlsurface, shellsurface, node, buffer etc
             Event::Removed => output.removed = true,
             Event::WlOutput { name: _ } => {}
-            Event::Position { x, y } => output.position = Some((x, y)),
+            Event::Position { x, y } => output.position = Some(Position { x, y }),
             Event::Dimensions { width, height } => {
                 if let Some(background) = &mut output.background {
                     background.resize(qh, width as u32, height as u32);
