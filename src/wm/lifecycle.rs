@@ -481,15 +481,6 @@ impl WindowManager {
         let outputs = &mut self.outputs;
 
         for seat in self.seats.values_mut() {
-            for (output_id, output) in outputs.iter() {
-                if let Some(output_pos) = output.position
-                    && let Some(output_dim) = output.dimensions
-                    && seat.pointer_position.within(output_pos, output_dim)
-                {
-                    self.focused_output = Some(output_id.clone());
-                }
-            }
-
             if let Some(window_id) = seat.interacted.take() {
                 seat.focus_window(&window_id, windows);
                 if let Some(window) = windows.get_mut(&window_id) {
@@ -522,6 +513,21 @@ impl WindowManager {
                                 .expect("can't find active window");
                             slide.rearrange();
                         }
+                    }
+
+                    let mut nearest_distance = i32::MAX;
+                    let mut output_id = None;
+                    for (id, output) in outputs.iter() {
+                        if let Some(output_pos) = output.position {
+                            let dist = window.target_position.sqdistfrom(output_pos);
+                            if dist < nearest_distance {
+                                nearest_distance = dist;
+                                output_id = Some(id.clone());
+                            }
+                        }
+                    }
+                    if output_id.is_some() {
+                        self.focused_output = output_id;
                     }
                 }
             }

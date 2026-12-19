@@ -324,6 +324,7 @@ impl Task {
                 true
             }
             Task::InitNewOutput { id } => {
+                wm.focused_output = Some(id.clone());
                 if let Some(output) = wm.outputs.get_mut(id)
                     && let Some(layer_shell_output) = output.layer.as_mut()
                 {

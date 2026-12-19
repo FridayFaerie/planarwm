@@ -50,11 +50,10 @@ impl Sub for Dimension {
 }
 
 impl Position {
-    pub fn within(&self, start_pos: Position, size: (i32, i32)) -> bool {
-        self.x >= start_pos.x
-            && self.y >= start_pos.y
-            && self.x - start_pos.x <= size.0
-            && self.y - start_pos.y <= size.1
+    pub fn sqdistfrom(&self, other:Position) -> i32 {
+        let x = self.x - other.x;
+        let y = self.y - other.y;
+        x * x + y * y
     }
 }
 
